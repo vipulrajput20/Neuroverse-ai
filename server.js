@@ -13,7 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 app.use(express.json({ limit: "100kb" }));
-app.use(express.static(__dirname));
+app.use(express.static("public"));
 
 // Health check
 app.get("/api/health", (_req, res) => {
@@ -178,7 +178,5 @@ clearTimeout(timeout);
 });
 
 
-app.listen(port, "0.0.0.0", () => {
-  console.log(`NEUROVERSE AI running at port ${port}`);
-});
+export default app;
 
