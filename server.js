@@ -36,6 +36,8 @@ app.get("/api/health", (_req, res) => {
 });
 
 // AI Chat API
+
+
 app.post("/api/chat", async (req, res) => {
 
     const message =
@@ -47,7 +49,6 @@ app.post("/api/chat", async (req, res) => {
         ? req.body.history
         : [];
 
-    // Validate message
     if (!message) {
         return res.status(400).json({
             error: "Please enter a message."
@@ -60,7 +61,6 @@ app.post("/api/chat", async (req, res) => {
         });
     }
 
-    // Conversation history
     const safeHistory = history
         .filter(
             (item) =>
@@ -75,20 +75,17 @@ app.post("/api/chat", async (req, res) => {
             content: item.content.slice(0, 4000)
         }));
 
-    // Groq API key
     const apiKey = process.env.GROQ_API_KEY;
 
     if (!apiKey || apiKey === "YAHAN_APNI_GROQ_API_KEY_DALO") {
         return res.status(503).json({
-            error: "Groq API key missing. Please configure GROQ_API_KEY in .env."
+            error: "Groq API key missing. Configure GROQ_API_KEY."
         });
     }
 
-    // AI Model
     const model =
         process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 
-    // Request timeout
     const controller = new AbortController();
 
     const timeout = setTimeout(() => {
@@ -101,7 +98,6 @@ app.post("/api/chat", async (req, res) => {
             "https://api.groq.com/openai/v1/chat/completions",
             {
                 method: "POST",
-
                 signal: controller.signal,
 
                 headers: {
@@ -115,8 +111,19 @@ app.post("/api/chat", async (req, res) => {
                     messages: [
                         {
                             role: "system",
-                            content:
-                                "You are Neuro AI, the friendly assistant inside NEUROVERSE AI. Reply in the language the user uses, including Hindi and Hinglish. Be helpful, accurate and practical. Explain programming concepts step by step for beginners. Format code using Markdown. Use the conversation history to understand follow-up questions. Do not claim to remember information that is not present in the conversation."
+                            content: `You are Neuro AI, a smart, friendly and conversational AI assistant.
+
+Talk naturally in Hinglish using Roman English letters only.
+Never use Devanagari unless explicitly requested.
+
+Be friendly, intelligent, confident and helpful.
+Use natural expressions like Bhai, Achha, Dekho and Bilkul when appropriate.
+
+Keep simple answers short.
+Explain complex topics step by step.
+Use Markdown for programming code.
+Maintain proper sequence in longer answers.
+Avoid repetitive introductions and unnecessary explanations.`
                         },
 
                         ...safeHistory,
@@ -129,85 +136,130 @@ app.post("/api/chat", async (req, res) => {
 
                     max_completion_tokens: 1000,
                     temperature: 0.7,
-                    stream: false
+                    stream: true
                 })
             }
         );
 
-        // Read API response
-        const payload = await apiResponse.json().catch(() => ({}));
-
-        // API error handling
         if (!apiResponse.ok) {
+
+            const payload = await apiResponse.json().catch(() => ({}));
 
             const providerMessage =
                 payload?.error?.message ||
                 `Groq API returned HTTP ${apiResponse.status}`;
 
-            console.error(
-                "Groq API error:",
-                apiResponse.status,
-                providerMessage
-            );
-
-            if (
-                apiResponse.status === 401 ||
-                apiResponse.status === 403
-            ) {
-                return res.status(502).json({
-                    error: "Groq API key is invalid or does not have permission. Check your key."
-                });
-            }
+            console.error("Groq API error:", providerMessage);
 
             if (apiResponse.status === 429) {
                 return res.status(429).json({
-                    error: "Groq rate limit or quota reached. Check your Groq account limits."
+                    error: "Groq rate limit or quota reached."
                 });
             }
 
             return res.status(502).json({
-                error: `Groq API error (${apiResponse.status}): ${providerMessage}`
+                error: providerMessage
             });
         }
 
-        // Get AI response
-        const reply =
-            payload?.choices?.[0]?.message?.content?.trim();
-
-        if (!reply) {
-
-            console.error(
-                "Groq returned no text:",
-                JSON.stringify(payload)
-            );
-
-            return res.status(502).json({
-                error: "The AI returned an empty response. Please try again."
-            });
+        if (!apiResponse.body) {
+            throw new Error("Groq response stream unavailable.");
         }
 
-        console.log("AI response generated successfully.");
+        // Start streaming response to frontend
+        res.status(200);
+        res.setHeader("Content-Type", "text/plain; charset=utf-8");
+        res.setHeader("Cache-Control", "no-cache, no-transform");
+        res.setHeader("Connection", "keep-alive");
+        res.flushHeaders?.();
 
-        return res.json({
-            reply
-        });
+        const reader = apiResponse.body.getReader();
+        const decoder = new TextDecoder();
+
+        let buffer = "";
+
+        while (true) {
+
+            const { done, value } = await reader.read();
+
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split("\n");
+
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+
+                const trimmed = line.trim();
+
+                if (!trimmed.startsWith("data:")) continue;
+
+                const data = trimmed.slice(5).trim();
+
+                if (data === "[DONE]") continue;
+
+                try {
+
+                    const parsed = JSON.parse(data);
+
+                    const token =
+                        parsed.choices?.[0]?.delta?.content;
+
+                    if (typeof token === "string" && token.length > 0) {
+                        res.write(token);
+                    }
+
+                } catch (error) {
+                    console.error("Stream parsing error:", error.message);
+                }
+            }
+        }
+
+        const remaining = decoder.decode();
+
+        buffer += remaining;
+
+        if (buffer.trim().startsWith("data:")) {
+            const data = buffer.trim().slice(5).trim();
+
+            if (data && data !== "[DONE]") {
+                try {
+                    const parsed = JSON.parse(data);
+                    const token = parsed.choices?.[0]?.delta?.content;
+
+                    if (typeof token === "string" && token.length > 0) {
+                        res.write(token);
+                    }
+                } catch (error) {
+                    console.error("Final stream parsing error:", error.message);
+                }
+            }
+        }
+
+        console.log("AI streaming completed successfully.");
+
+        res.end();
 
     } catch (error) {
 
-        if (error.name === "AbortError") {
-            return res.status(504).json({
-                error: "The AI took too long to respond. Please try again."
+        console.error("Streaming error:", error.message);
+
+        if (!res.headersSent) {
+
+            if (error.name === "AbortError") {
+                return res.status(504).json({
+                    error: "The AI took too long to respond."
+                });
+            }
+
+            return res.status(502).json({
+                error: "Could not connect to Groq."
             });
         }
 
-        console.error(
-            "Groq connection error:",
-            error.message
-        );
-
-        return res.status(502).json({
-            error: "Could not connect to Groq. Check your internet connection and try again."
-        });
+        res.destroy(error);
 
     } finally {
 

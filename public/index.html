@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -5,16 +6,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#05050b">
+    <meta name="description" content="NEUROVERSE AI — Transform your thoughts into possibilities. Explore ideas, discover connections and build something extraordinary with AI.">
+
     <title>NEUROVERSE AI | Explore Your Mind</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
 
-    <!-- CSS File -->
+    <!-- Main CSS -->
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -24,30 +30,33 @@
     <div class="background-glow glow-one"></div>
     <div class="background-glow glow-two"></div>
 
+
     <!-- Navigation -->
     <header class="navbar">
 
-        <a href="#" class="logo">
+        <a href="#universe" class="logo">
             <span class="logo-icon">✳</span>
             NEUROVERSE<span class="ai-text">.AI</span>
         </a>
 
-        <nav class="nav-links">
+        <nav class="nav-links" aria-label="Main navigation">
             <a href="#universe">Universe</a>
             <a href="#features">Features</a>
             <a href="#about">About</a>
+            <a href="#ai-chat">AI Chat</a>
         </nav>
 
-        <button class="nav-button" id="exploreBtn">
+        <button class="nav-button" id="exploreBtn" type="button">
             Explore Universe <span>↗</span>
         </button>
 
     </header>
 
 
-    <!-- Hero Section -->
+    <!-- Main Content -->
     <main>
 
+        <!-- Hero Section -->
         <section class="hero" id="universe">
 
             <div class="hero-content">
@@ -70,7 +79,7 @@
 
                 <div class="hero-buttons">
 
-                    <button class="primary-button" id="startBtn">
+                    <button class="primary-button" id="startBtn" type="button">
                         Enter Your Universe
                         <span>→</span>
                     </button>
@@ -107,8 +116,9 @@
             </div>
 
 
-            <!-- Universe Visual -->
+            <!-- 3D Universe Visual -->
             <div class="universe-visual" id="universeVisual">
+
                 <div id="threeContainer"></div>
 
                 <div class="orbit orbit-one"></div>
@@ -129,25 +139,28 @@
 
                 <div class="floating-card card-one">
                     <span class="card-icon purple">✧</span>
-                    <div>
+
+                    <div class="card-text">
                         <strong>Creative Ideas</strong>
-                        <small>Explore new possibilities</small>
+                        <span>Explore new possibilities</span>
                     </div>
                 </div>
 
                 <div class="floating-card card-two">
                     <span class="card-icon blue">⌘</span>
-                    <div>
+
+                    <div class="card-text">
                         <strong>Neural Connections</strong>
-                        <small>Everything is connected</small>
+                        <span>Everything is connected</span>
                     </div>
                 </div>
 
                 <div class="floating-card card-three">
                     <span class="card-icon green">↗</span>
-                    <div>
+
+                    <div class="card-text">
                         <strong>New Discoveries</strong>
-                        <small>Your next big idea</small>
+                        <span>Your next big idea</span>
                     </div>
                 </div>
 
@@ -164,7 +177,8 @@
                 <span class="eyebrow">BUILT FOR CURIOUS MINDS</span>
 
                 <h2>
-                    Think beyond the <span class="gradient-text">ordinary.</span>
+                    Think beyond the
+                    <span class="gradient-text">ordinary.</span>
                 </h2>
 
                 <p>
@@ -178,33 +192,50 @@
             <div class="feature-grid">
 
                 <article class="feature-card">
+
                     <div class="feature-icon">✳</div>
+
                     <h3>AI Intelligence</h3>
+
                     <p>
                         Turn your ideas into structured insights
                         and actionable plans.
                     </p>
+
                     <span class="feature-number">01</span>
+
                 </article>
 
+
                 <article class="feature-card">
+
                     <div class="feature-icon">◎</div>
+
                     <h3>3D Universe</h3>
+
                     <p>
                         Explore an interactive visual space
                         inspired by your ideas.
                     </p>
+
                     <span class="feature-number">02</span>
+
                 </article>
 
+
                 <article class="feature-card">
+
                     <div class="feature-icon">⌘</div>
+
                     <h3>Neural Connections</h3>
+
                     <p>
                         Discover relationships between
                         thoughts, goals, and possibilities.
                     </p>
+
                     <span class="feature-number">03</span>
+
                 </article>
 
             </div>
@@ -212,32 +243,134 @@
         </section>
 
 
-        <!-- Idea Explorer -->
+        <!-- Idea Analyzer Section -->
         <section class="idea-section" id="about">
 
             <div class="idea-box">
 
-                <span class="eyebrow">YOUR UNIVERSE STARTS HERE</span>
+                <span class="eyebrow">
+                    YOUR UNIVERSE STARTS HERE
+                </span>
 
-                <h2>What are you <span class="gradient-text">thinking?</span></h2>
+                <h2>
+                    What are you
+                    <span class="gradient-text">thinking?</span>
+                </h2>
 
                 <p>
                     Every great invention begins with an idea.
                     Start with yours.
                 </p>
 
+                <label for="ideaInput">
+                    Describe your idea
+                </label>
+
                 <textarea
                     id="ideaInput"
                     placeholder="I want to build something extraordinary..."
-                    rows="4"
+                    rows="5"
                     maxlength="2000"
                 ></textarea>
 
-                <button class="primary-button analyze-button" id="analyzeBtn">
-                    Explore My Idea <span>✧</span>
-                </button>
+                <div class="idea-actions">
 
-                <p class="idea-message" id="ideaMessage" aria-live="polite"></p>
+                    <span class="idea-note">
+                        ✨ Your journey starts with one idea.
+                    </span>
+
+                    <button
+                        class="primary-button analyze-button"
+                        id="analyzeBtn"
+                        type="button"
+                    >
+                        Explore My Idea <span>✧</span>
+                    </button>
+
+                </div>
+
+                <p
+                    class="idea-message"
+                    id="ideaMessage"
+                    aria-live="polite"
+                ></p>
+
+            </div>
+
+        </section>
+
+
+        <!-- AI Chatbot Section -->
+        <section class="chatbot-section" id="ai-chat">
+
+            <div class="chatbot-heading">
+
+                <span class="eyebrow">YOUR AI COMPANION</span>
+
+                <h2>
+                    Meet Your
+                    <span class="gradient-text">AI Assistant.</span>
+                </h2>
+
+                <p>
+                    Ask questions, explore ideas and discover
+                    something new with NEUROVERSE AI.
+                </p>
+
+            </div>
+
+
+            <div class="chatbot-box">
+
+                <!-- Chat Header -->
+                <div class="chatbot-header">
+
+                    <div class="ai-status"></div>
+
+                    <div>
+                        <h2>NEUROVERSE AI</h2>
+                        <p>Your futuristic AI assistant</p>
+                    </div>
+
+                </div>
+
+
+                <!-- Chat Messages -->
+                <div
+                    class="chat-messages"
+                    id="chatMessages"
+                    aria-live="polite"
+                    aria-relevant="additions"
+                >
+
+                    <div class="chat-message bot-message">
+                        Hey! 👋 I'm Neuro AI. What would you like to explore today?
+                    </div>
+
+                </div>
+
+
+                <!-- Chat Input -->
+                <form class="chat-input-area" id="chatForm">
+
+                    <input
+                        type="text"
+                        id="chatInput"
+                        placeholder="Ask me anything..."
+                        autocomplete="off"
+                        maxlength="2000"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        id="chatSend"
+                        aria-label="Send message"
+                    >
+                        ➤
+                    </button>
+
+                </form>
 
             </div>
 
@@ -246,42 +379,32 @@
     </main>
 
 
-    <!-- AI CHATBOT -->
-    <section class="chatbot-section" id="ai-chat">
-        <div class="chatbot-box">
-            <div class="chatbot-header">
-                <div class="ai-status"></div>
-                <div>
-                    <h2>NEUROVERSE AI</h2>
-                    <p>Your futuristic AI assistant</p>
-                </div>
-            </div>
-            <div class="chat-messages" id="chatMessages" aria-live="polite">
-                <div class="chat-message bot-message">
-                    Hey! 👋 I'm Neuro AI. What would you like to explore today?
-                </div>
-            </div>
-            <form class="chat-input-area" id="chatForm">
-                <input type="text" id="chatInput" placeholder="Ask me anything..." autocomplete="off" required>
-                <button type="submit" id="chatSend" aria-label="Send message">➤</button>
-            </form>
-        </div>
-    </section>
-
     <!-- Footer -->
-    <footer>
-        <a href="#" class="logo footer-logo">
+    <footer class="footer">
+
+        <a href="#universe" class="logo footer-logo">
+
             <span class="logo-icon">✳</span>
+
             NEUROVERSE<span class="ai-text">.AI</span>
+
         </a>
 
-        <p>Built for the curious. Designed for the future.</p>
+        <p>
+            Built for the curious. Designed for the future.
+        </p>
 
-        <span class="footer-note">An experimental AI concept</span>
+        <span class="footer-note">
+            An experimental AI concept
+        </span>
+
     </footer>
 
-    <!-- Three.js must load before the project JavaScript -->
+
+    <!-- Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Project JavaScript -->
     <script src="script.js"></script>
 
 </body>
